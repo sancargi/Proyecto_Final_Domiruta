@@ -1,4 +1,4 @@
-from typing import Callable, Optional  # CAMBIO: se agrega Callable y se quita el import de ListaEnlazada
+from typing import Callable, Optional  
 
 from estructuras.arbol_bst import ArbolBST
 from estructuras.tabla_hash import TablaHash
@@ -37,17 +37,15 @@ class DirectorioClientes:
         self._arbol.eliminar(cliente)
         return self._clientes.eliminar(codigo)
 
-    # CAMBIO: ahora recibe una función "visitar" y no devuelve una lista
     def clientes_ordenados(self, visitar: Callable[[Cliente], None]) -> None:
         """Visita todos los clientes ordenados por código."""
-        self._arbol.inorden(visitar)  # CAMBIO: el árbol llama a visitar con cada cliente
+        self._arbol.inorden(visitar) 
 
-    # CAMBIO: ahora recibe una función "visitar" y no devuelve una lista
     def clientes_en_rango(self, bajo: int, alto: int,
                           visitar: Callable[[Cliente], None]) -> None:
         """Visita los clientes con código entre bajo y alto, sin recorrer todo el árbol."""
         # Cliente compara solo por código: usamos clientes "vacíos" como límites
-        self._arbol.en_rango(Cliente(bajo, "", "", ""),  # CAMBIO: el método se llama en_rango
+        self._arbol.en_rango(Cliente(bajo, "", "", ""), 
                              Cliente(alto, "", "", ""), visitar)
 
     def __len__(self) -> int:

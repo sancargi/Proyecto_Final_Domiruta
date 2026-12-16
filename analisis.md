@@ -37,3 +37,20 @@ según el computador, pero la diferencia es siempre muy grande.
   terminó con capacidad 25717, por lo que el factor de carga final fue
   de unos 0.39. Con esa carga las listas de cada posición son muy
   cortas, y por eso la búsqueda es casi directa.
+
+  ## Fase 3: Árbol binario de búsqueda
+
+El directorio de clientes usa el árbol binario de búsqueda para generar
+los reportes ordenados. La tabla hash se mantiene para buscar por código
+en O(1) promedio, y el árbol se usa para el reporte ordenado (recorrido
+inorden) y el reporte por rango de códigos.
+
+Las operaciones `insertar`, `buscar`, `eliminar`, `minimo` y `maximo`
+cuestan O(h), donde h es la altura del árbol. Si los códigos se insertan
+al azar, la altura es cercana a log n. Si se insertan ya ordenados
+(1, 2, 3...), el árbol queda como una línea y h es igual a n.
+
+El árbol no se balancea. Con códigos en orden ascendente y más de unos
+1000 clientes, los métodos recursivos (`altura`, `contar_nodos`,
+recorridos y `eliminar`) superarían el límite de recursión de Python y
+lanzarían `RecursionError`.

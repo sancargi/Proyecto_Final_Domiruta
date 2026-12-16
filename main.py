@@ -102,6 +102,21 @@ def ver_historial(directorio: DirectorioClientes) -> None:
     print("Total:", sumar_valores(historial._cabeza))
     print("Urgentes:", contar_urgentes(historial._cabeza))
 
+def reporte_ordenados(directorio: DirectorioClientes) -> None:
+    """Muestra todos los clientes ordenados por código."""
+    if len(directorio) == 0: 
+        print("No hay clientes registrados.")
+        return
+    directorio.clientes_ordenados(print)  # print se ejecuta con cada cliente
+
+
+def reporte_rango(directorio: DirectorioClientes) -> None:
+    """Muestra los clientes con código entre dos valores."""
+    bajo = int(input("Código inicial: "))
+    alto = int(input("Código final: "))
+    print("Clientes en el rango:")  
+    directorio.clientes_en_rango(bajo, alto, print) 
+
 def main() -> None:
     """Menú principal."""
     directorio = DirectorioClientes()
@@ -119,6 +134,8 @@ def main() -> None:
         print("6. Ver cola de espera")
         print("7. Deshacer")
         print("8. Ver historial de un cliente")
+        print("9. Reporte de clientes ordenados")
+        print("10. Reporte de clientes por rango de códigos")
         print("0. Salir")
         opcion = input("Opción: ")
         try:
@@ -139,6 +156,10 @@ def main() -> None:
                 deshacer(gestor)
             elif opcion == "8":
                 ver_historial(directorio)
+            elif opcion == "9":
+                reporte_ordenados(directorio)
+            elif opcion == "10":
+                reporte_rango(directorio)    
             elif opcion != "0":
                 print("Opción inválida.")
         except ValueError:  # pasa si escriben letras donde va un número
