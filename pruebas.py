@@ -99,5 +99,5 @@ def main() -> None:
     print(f"\n{pasaron} de 6 pruebas pasaron.")
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()
