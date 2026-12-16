@@ -123,7 +123,7 @@ def main() -> None:
         opcion = input("Opción: ")
         try:
             if opcion == "1":
-                registrar_cliente(clientes)
+                registrar_cliente(directorio)
             elif opcion == "2":
                 buscar_cliente(directorio)
             elif opcion == "3":
