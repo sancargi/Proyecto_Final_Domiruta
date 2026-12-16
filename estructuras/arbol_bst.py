@@ -124,3 +124,106 @@ class ArbolBST(Generic[T]):
         """Permite usar len(arbol)."""
         # O(1)
         return self._tamano
+
+    def altura(self) -> int:
+        """Altura del árbol: vacío = 0, un solo nodo = 1."""
+        # O(n)
+        return self._altura(self._raiz)
+
+    def _altura(self, nodo: Optional[NodoArbol[T]]) -> int:
+        if nodo is None:                        # caso base
+            return 0
+        izquierda = self._altura(nodo._izquierdo)   # caso recursivo
+        derecha = self._altura(nodo._derecho)
+        if izquierda > derecha:
+            return izquierda + 1
+        return derecha + 1
+
+    def contar_nodos(self) -> int:
+        """Cuenta cuántos nodos tiene el árbol."""
+        # O(n)
+        return self._contar_nodos(self._raiz)
+
+    def _contar_nodos(self, nodo: Optional[NodoArbol[T]]) -> int:
+        if nodo is None:                        # caso base
+            return 0
+        return 1 + self._contar_nodos(nodo._izquierdo) + self._contar_nodos(nodo._derecho)
+
+    def contar_hojas(self) -> int:
+        """Cuenta los nodos sin hijos."""
+        # O(n)
+        return self._contar_hojas(self._raiz)
+
+    def _contar_hojas(self, nodo: Optional[NodoArbol[T]]) -> int:
+        if nodo is None:                        # caso base: vacío
+            return 0
+        if nodo._izquierdo is None and nodo._derecho is None:  # caso base: hoja
+            return 1
+        return self._contar_hojas(nodo._izquierdo) + self._contar_hojas(nodo._derecho)
+
+    def preorden(self, visitar: Callable[[T], None]) -> None:
+        """Recorre: raíz, izquierda, derecha."""
+        # O(n)
+        self._preorden(self._raiz, visitar)
+
+    def _preorden(self, nodo: Optional[NodoArbol[T]], visitar: Callable[[T], None]) -> None:
+        if nodo is None:
+            return
+        visitar(nodo._dato)
+        self._preorden(nodo._izquierdo, visitar)
+        self._preorden(nodo._derecho, visitar)
+
+    def inorden(self, visitar: Callable[[T], None]) -> None:
+        """Recorre: izquierda, raíz, derecha (sale ordenado)."""
+        # O(n)
+        self._inorden(self._raiz, visitar)
+
+    def _inorden(self, nodo: Optional[NodoArbol[T]], visitar: Callable[[T], None]) -> None:
+        if nodo is None:
+            return
+        self._inorden(nodo._izquierdo, visitar)
+        visitar(nodo._dato)
+        self._inorden(nodo._derecho, visitar)
+
+    def postorden(self, visitar: Callable[[T], None]) -> None:
+        """Recorre: izquierda, derecha, raíz."""
+        # O(n)
+        self._postorden(self._raiz, visitar)
+
+    def _postorden(self, nodo: Optional[NodoArbol[T]], visitar: Callable[[T], None]) -> None:
+        if nodo is None:
+            return
+        self._postorden(nodo._izquierdo, visitar)
+        self._postorden(nodo._derecho, visitar)
+        visitar(nodo._dato)
+
+    def por_niveles(self, visitar: Callable[[T], None]) -> None:
+        """Recorre por niveles (anchura) usando la Cola."""
+        # O(n)
+        if self._raiz is None:
+            return
+        pendientes: Cola[NodoArbol[T]] = Cola()
+        pendientes.encolar(self._raiz)
+        while not pendientes.esta_vacia():
+            nodo = pendientes.desencolar()
+            visitar(nodo._dato)
+            if nodo._izquierdo is not None:
+                pendientes.encolar(nodo._izquierdo)
+            if nodo._derecho is not None:
+                pendientes.encolar(nodo._derecho)
+
+                def en_rango(self, desde: T, hasta: T, visitar: Callable[[T], None]) -> None:
+        """Visita en orden los datos entre desde y hasta (incluidos)."""
+        # O(h + k): k = datos dentro del rango; las ramas fuera se saltan.
+        self._en_rango(self._raiz, desde, hasta, visitar)
+
+    def _en_rango(self, nodo: Optional[NodoArbol[T]], desde: T, hasta: T,
+                  visitar: Callable[[T], None]) -> None:
+        if nodo is None:                        # caso base
+            return
+        if desde < nodo._dato:                  # puede haber algo útil a la izquierda
+            self._en_rango(nodo._izquierdo, desde, hasta, visitar)
+        if not (nodo._dato < desde) and not (hasta < nodo._dato):
+            visitar(nodo._dato)                 # está dentro del rango
+        if nodo._dato < hasta:                  # puede haber algo útil a la derecha
+            self._en_rango(nodo._derecho, desde, hasta, visitar)
