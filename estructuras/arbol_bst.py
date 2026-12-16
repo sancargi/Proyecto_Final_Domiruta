@@ -85,6 +85,36 @@ class ArbolBST(Generic[T]):
             nodo = nodo._izquierdo
         return nodo
 
+    def eliminar(self, dato: T) -> bool:
+        """Elimina un dato. Devuelve False si no estaba."""
+        # O(h)
+        self._elimino = False
+        self._raiz = self._eliminar(self._raiz, dato)
+        if self._elimino:
+            self._tamano -= 1
+        return self._elimino
+
+    def _eliminar(self, nodo: Optional[NodoArbol[T]], dato: T) -> Optional[NodoArbol[T]]:
+        """Elimina recursivamente y devuelve la nueva raíz de ese subárbol."""
+        if nodo is None:                        # caso base: no está
+            return None
+        if dato < nodo._dato:
+            nodo._izquierdo = self._eliminar(nodo._izquierdo, dato)
+            return nodo
+        if nodo._dato < dato:
+            nodo._derecho = self._eliminar(nodo._derecho, dato)
+            return nodo
+        self._elimino = True                    # este es el nodo a borrar
+        if nodo._izquierdo is None:             # hoja o solo hijo derecho
+            return nodo._derecho
+        if nodo._derecho is None:               # solo hijo izquierdo
+            return nodo._izquierdo
+        # Dos hijos: copiar el menor de la derecha y borrar ese menor
+        sucesor = self._minimo_nodo(nodo._derecho)
+        nodo._dato = sucesor._dato
+        nodo._derecho = self._eliminar(nodo._derecho, sucesor._dato)
+        return nodo
+
     def esta_vacio(self) -> bool:
         """Dice si el árbol no tiene datos."""
         # O(1)
