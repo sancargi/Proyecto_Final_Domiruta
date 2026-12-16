@@ -43,10 +43,8 @@ class GestorPedidos:
     def cancelar_pedido(self, pedido: Pedido) -> bool:
         """Cancela un pedido que esté en espera o asignado."""
         # O(1): cambia el estado y apila la operación.
-        if pedido.estado not in (
-            EstadoPedido.EN_ESPERA,
-            EstadoPedido.ASIGNADO
-        ):
+        if (pedido.estado != EstadoPedido.EN_ESPERA
+                and pedido.estado != EstadoPedido.ASIGNADO):
             return False
 
         estado_anterior = pedido.estado

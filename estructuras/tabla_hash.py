@@ -9,6 +9,7 @@ class _EntradaHash(Generic[T]):
     """Representa una entrada de la tabla hash."""
 
     def __init__(self, clave: int, valor: T) -> None:
+        """Crea una entrada con su clave y su valor."""
         self.clave = clave
         self.valor = valor
 
@@ -20,9 +21,7 @@ class TablaHash(Generic[T]):
         """Crea una tabla con capacidad inicial de 11."""
         self._capacidad = 11
         self._elementos = 0
-        self._tabla: list[Optional[ListaEnlazada[_EntradaHash[T]]]] = (
-            [None] * self._capacidad
-        )
+        self._tabla = [None] * self._capacidad
 
     def _funcion_hash(self, clave: int) -> int:
         """Calcula la posición de una clave."""
@@ -101,7 +100,7 @@ class TablaHash(Generic[T]):
         return False
 
     def factor_carga(self) -> float:
-        """Calcula la proporción de posiciones ocupadas por elementos."""
+        """Calcula la proporción de elementos respecto a la capacidad."""
         # O(1): utiliza dos atributos.
         return self._elementos / self._capacidad
 
@@ -130,14 +129,14 @@ class TablaHash(Generic[T]):
         """Aumenta la capacidad y reubica todos los elementos."""
         # O(n + capacidad nueva): recorre y reubica los elementos.
         tabla_anterior = self._tabla
+        capacidad_anterior = self._capacidad
 
-        self._capacidad = self._siguiente_primo(
-            self._capacidad * 2
-        )
-
+        self._capacidad = self._siguiente_primo(self._capacidad * 2)
         self._tabla = [None] * self._capacidad
 
-        for cubeta in tabla_anterior:
+        for i in range(capacidad_anterior):
+            cubeta = tabla_anterior[i]
+
             if cubeta is not None:
                 actual = cubeta._cabeza
 

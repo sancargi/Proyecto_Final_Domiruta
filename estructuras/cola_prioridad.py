@@ -67,11 +67,15 @@ class ColaPrioridad(Generic[T]):
 
     def _mostrar_cola(self, cola: Cola[T]) -> str:
         """Construye el texto de una cola sin modificarla."""
+        texto = ""
         actual = cola._frente
-        elementos = []
 
         while actual is not None:
-            elementos.append(str(actual._dato))
+            texto += str(actual._dato)
+            if actual._siguiente is not None:  # flecha, excepto después del último
+                texto += " -> "
             actual = actual._siguiente
 
-        return " -> ".join(elementos) if elementos else "(vacía)"
+        if texto == "":
+            return "(vacía)"
+        return texto
