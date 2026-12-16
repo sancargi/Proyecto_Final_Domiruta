@@ -3,35 +3,48 @@ from typing import Optional
 from estructuras.lista_enlazada import ListaEnlazada
 from modelo.cliente import Cliente
 from modelo.pedido import Pedido
+from servicios.directorio_clientes import DirectorioClientes
+from servicios.gestor_pedidos import GestorPedidos
 from util.recursion import sumar_valores, contar_urgentes
 
 
-def buscar_cliente(clientes: ListaEnlazada[Cliente], codigo: int) -> Optional[Cliente]:
-    """Devuelve el cliente con ese código, o None si no existe."""
-    # Cliente compara solo por código, así que buscamos con uno "vacío"
-    posicion = clientes.buscar(Cliente(codigo, "", "", ""))
-    if posicion == -1:
-        return None
-    return clientes.obtener(posicion)
+def buscar_pedido(pedidos: ListaEnlazada[Pedido], id_pedido: int) -> Optional[Pedido]:
+    """Devuelve el pedido con ese número, o None si no existe."""
+    actual = pedidos._cabeza  # recorremos los nodos uno por uno
+    while actual is not None:
+        if actual._dato.id == id_pedido:
+            return actual._dato
+        actual = actual._siguiente
+    return None
 
 
-def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
+def registrar_cliente(directorio: DirectorioClientes) -> None:
     """Pide los datos y registra un cliente nuevo."""
     codigo = int(input("Código: "))
-    if buscar_cliente(clientes, codigo) is not None:  # evita códigos repetidos
-        print("Ya existe un cliente con ese código.")
-        return
     nombre = input("Nombre: ")
     telefono = input("Teléfono: ")
     barrio = input("Barrio: ")
-    clientes.insertar_final(Cliente(codigo, nombre, telefono, barrio))
-    print("Cliente registrado.")
+    # registrar devuelve False si el código ya existe
+    if directorio.registrar(Cliente(codigo, nombre, telefono, barrio)):
+        print("Cliente registrado.")
+    else:
+        print("Ya existe un cliente con ese código.")
+
+def buscar_cliente(directorio: DirectorioClientes) -> None:
+    """Busca un cliente por código y lo muestra."""
+    codigo = int(input("Código: "))
+    cliente = directorio.buscar(codigo)  # usa la tabla hash
+    if cliente is None:
+        print("No existe un cliente con ese código.")
+    else:
+        print(cliente)
 
 
-def crear_pedido(clientes: ListaEnlazada[Cliente], id_pedido: int) -> bool:
-    """Crea un pedido y lo agrega al historial del cliente. True si se creó."""
+def crear_pedido(directorio: DirectorioClientes, gestor: GestorPedidos,
+                 pedidos: ListaEnlazada[Pedido], id_pedido: int) -> bool:
+    """Crea un pedido. Devuelve True si se creó."""
     codigo = int(input("Código del cliente: "))
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = directorio.buscar(codigo)
     if cliente is None:
         print("No existe un cliente con ese código.")
         return False
@@ -40,46 +53,92 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], id_pedido: int) -> bool:
     barrio_destino = input("Barrio de destino: ")
     urgente = input("¿Es urgente? (s/n): ").lower() == "s"
     pedido = Pedido(id_pedido, codigo, descripcion, valor, barrio_destino, urgente)
-    cliente.agregar_pedido(pedido)  # va al historial del cliente
+    gestor.crear_pedido(pedido)        # entra a la cola de prioridad
+    cliente.agregar_pedido(pedido)     # se guarda en el historial del cliente
+    pedidos.insertar_final(pedido)     # lista para encontrarlo luego por su número
     print(f"Pedido {id_pedido} creado.")
     return True
 
+def asignar_siguiente(gestor: GestorPedidos) -> None:
+    """Asigna el siguiente pedido de la cola."""
+    pedido = gestor.asignar_siguiente()
+    if pedido is None:
+        print("No hay pedidos en espera.")
+    else:
+        print("Pedido asignado:", pedido)
 
-def ver_historial(clientes: ListaEnlazada[Cliente]) -> None:
+
+def cancelar_pedido(gestor: GestorPedidos, pedidos: ListaEnlazada[Pedido]) -> None:
+    """Cancela un pedido según su número."""
+    id_pedido = int(input("Número del pedido: "))
+    pedido = buscar_pedido(pedidos, id_pedido)
+    if pedido is None:
+        print("No existe un pedido con ese número.")
+    elif gestor.cancelar_pedido(pedido):
+        print("Pedido cancelado.")
+    else:
+        print("Ese pedido no se puede cancelar.")
+
+
+def deshacer(gestor: GestorPedidos) -> None:
+    """Deshace la última operación."""
+    if gestor.deshacer():
+        print("Operación deshecha.")
+    else:
+        print("No hay operaciones para deshacer.")
+
+
+def ver_historial(directorio: DirectorioClientes) -> None:
     """Muestra el historial de un cliente, su total y sus pedidos urgentes."""
     codigo = int(input("Código del cliente: "))
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = directorio.buscar(codigo)
     if cliente is None:
         print("No existe un cliente con ese código.")
         return
     historial = cliente.historial()
     print(f"Historial de {cliente.nombre}:")
-    print(historial)  # usa el __str__ de la lista
+    print(historial)
     # Las funciones recursivas reciben el primer nodo de la lista
     print("Total:", sumar_valores(historial._cabeza))
     print("Urgentes:", contar_urgentes(historial._cabeza))
 
-
 def main() -> None:
     """Menú principal."""
-    clientes: ListaEnlazada[Cliente] = ListaEnlazada()
+    directorio = DirectorioClientes()
+    gestor = GestorPedidos()
+    pedidos: ListaEnlazada[Pedido] = ListaEnlazada()
     siguiente_id = 1  # número del próximo pedido
     opcion = ""
     while opcion != "0":
         print("\n--- DomiRuta ---")
         print("1. Registrar cliente")
-        print("2. Crear pedido")
-        print("3. Ver historial de un cliente")
+        print("2. Buscar cliente por código")
+        print("3. Crear pedido")
+        print("4. Asignar siguiente pedido")
+        print("5. Cancelar pedido")
+        print("6. Ver cola de espera")
+        print("7. Deshacer")
+        print("8. Ver historial de un cliente")
         print("0. Salir")
         opcion = input("Opción: ")
         try:
             if opcion == "1":
                 registrar_cliente(clientes)
             elif opcion == "2":
-                if crear_pedido(clientes, siguiente_id):
-                    siguiente_id += 1  # solo avanza si el pedido sí se creó
+                buscar_cliente(directorio)
             elif opcion == "3":
-                ver_historial(clientes)
+                if crear_pedido(directorio, gestor, pedidos, siguiente_id):
+                    siguiente_id += 1  # solo avanza si el pedido sí se creó
+            elif opcion == "4":
+                asignar_siguiente(gestor)
+            elif opcion == "5":
+                cancelar_pedido(gestor, pedidos)
+            elif opcion == "6":
+                print(gestor.ver_cola())
+            elif opcion == "7":
+                deshacer(gestor)
+            elif opcion == "8":
+                ver_historial(directorio)
             elif opcion != "0":
                 print("Opción inválida.")
         except ValueError:  # pasa si escriben letras donde va un número
