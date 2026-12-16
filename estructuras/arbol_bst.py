@@ -212,7 +212,7 @@ class ArbolBST(Generic[T]):
             if nodo._derecho is not None:
                 pendientes.encolar(nodo._derecho)
 
-                def en_rango(self, desde: T, hasta: T, visitar: Callable[[T], None]) -> None:
+    def en_rango(self, desde: T, hasta: T, visitar: Callable[[T], None]) -> None:
         """Visita en orden los datos entre desde y hasta (incluidos)."""
         # O(h + k): k = datos dentro del rango; las ramas fuera se saltan.
         self._en_rango(self._raiz, desde, hasta, visitar)
